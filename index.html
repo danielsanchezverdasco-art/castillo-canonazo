@@ -1,0 +1,66 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Castillo Cañonazo — Dana Games</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#87ceeb}
+#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
+.pill{background:rgba(20,32,52,.82);color:#fff;border-radius:16px;padding:8px 12px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(6px)}
+.pill small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f;font-weight:800}
+#shots{color:#ffd23f;letter-spacing:2px}
+#bottom{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
+#aimBox{background:rgba(20,32,52,.82);color:#fff;border-radius:16px;padding:10px 14px;font-weight:800;font-size:17px;backdrop-filter:blur(6px)}
+#aimBox small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#9fd8ff}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 104px);background:rgba(255,255,255,.92);color:#17304f;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;z-index:5;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+button{pointer-events:auto;border:0;cursor:pointer;font-family:inherit}
+#fireBtn{background:linear-gradient(180deg,#ff7043,#e63b12);color:#fff;font-size:21px;font-weight:900;letter-spacing:.04em;border-radius:20px;padding:18px 26px;box-shadow:0 8px 22px rgba(230,59,18,.45),inset 0 2px 0 rgba(255,255,255,.4)}
+#fireBtn:active{transform:scale(.96)}
+#restartBtn{position:fixed;top:calc(env(safe-area-inset-top) + 74px);right:10px;z-index:6;background:rgba(255,255,255,.92);border-radius:14px;padding:10px 14px;font-weight:800;color:#17304f;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,24,44,.45);z-index:10;padding:20px}
+.overlay.show{display:flex}
+.card{background:linear-gradient(180deg,#fff8ea,#ffe9c4);border-radius:28px;padding:28px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4);border:4px solid #ffb300}
+.card h1{margin:0 0 4px;font-size:38px;line-height:1.02;color:#17304f;letter-spacing:-.01em}
+.card h2{margin:0 0 8px;font-size:30px;color:#17304f}
+.card p{color:#41546e;font-weight:600;line-height:1.45;margin:10px 0}
+.badge{display:inline-block;background:#17304f;color:#ffd23f;font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:6px 12px;margin-bottom:12px}
+.big{background:linear-gradient(180deg,#43c465,#1e9e4a);color:#fff;font-size:23px;font-weight:900;border-radius:18px;padding:16px 34px;width:100%;margin-top:12px;box-shadow:0 8px 22px rgba(30,158,74,.4),inset 0 2px 0 rgba(255,255,255,.45)}
+.big:active{transform:scale(.97)}
+.alt{background:#17304f;color:#fff;font-size:17px;font-weight:800;border-radius:16px;padding:14px 24px;width:100%;margin-top:10px}
+#endStars{font-size:44px;color:#ffb300;letter-spacing:6px;line-height:1}
+.tech{font-size:11px!important;color:#7a8aa0!important}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#87ceeb,#dff4ff);z-index:20;font-weight:900;color:#17304f;font-size:20px;text-align:center;padding:24px}
+#ver{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 4px);z-index:4;color:rgba(255,255,255,.85);font-size:11px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+</style></head><body>
+<canvas id="game"></canvas>
+<div class="hud">
+  <div class="pill"><small id="levelName">Nivel 1</small><span id="shots">●●●●●●</span></div>
+  <div class="pill"><small>Puntos</small><span id="score">0</span></div>
+  <div class="pill"><small>A salvo</small><span id="rescued">0/24</span></div>
+  <div class="pill"><small>Bloques</small><span id="fallen">0/0</span></div>
+</div>
+<button id="restartBtn" aria-label="Reiniciar nivel">↻ Nivel</button>
+<div id="hint">Arrastra para apuntar y suelta para disparar</div>
+<div id="bottom">
+  <div id="aimBox"><small>Ángulo · Potencia</small><span id="angleVal">38°</span> · <span id="powerVal">62%</span></div>
+  <button id="fireBtn">¡FUEGO!</button>
+</div>
+<div id="ver">v1 · Dana Games</div>
+<div id="loading">Cargando física Jolt, multitud Recast y efectos Effekseer…</div>
+<div class="overlay" id="menu"><div class="card">
+  <span class="badge">Dana Games</span>
+  <h1>Castillo<br>Cañonazo</h1>
+  <p>Apunta el cañón, derriba la <b>corona dorada</b> del castillo y pon a salvo a los 24 aldeanos en la zona amarilla.</p>
+  <p>Arrastra en la pantalla para apuntar.<br>Suelta para disparar.</p>
+  <button class="big" id="playBtn">▶ JUGAR</button>
+  <p class="tech">Física: Jolt · Multitud: Recast/Detour · Efectos: Effekseer</p>
+</div></div>
+<div class="overlay" id="end"><div class="card">
+  <h2 id="endTitle">¡Corona derribada!</h2>
+  <div id="endStars">★★★</div>
+  <p id="endText"></p>
+  <button class="big" id="nextBtn">Siguiente nivel ▶</button>
+  <button class="alt" id="retryBtn">↻ Repetir nivel</button>
+</div></div>
+<script src="effekseer/effekseer.js"></script>
+<script type="module" src="bundle.js"></script>
+</body></html>
